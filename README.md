@@ -70,7 +70,6 @@ We looked before releasing this and found nothing that does the same. Zenodo's o
 
 ### Papers
 
-- [A Calculus-Free Lean 4 Formalization of Eventual Total Positivity and Quantitative Log-Derivative Bounds for Negative-Support Jacobi Chains](https://loialabsllc.github.io/depositpages/24760978/), DOI [10.5281/zenodo.24760978](https://doi.org/10.5281/zenodo.24760978)
 - [A Calculus-Free Lean 4 Formalization of Eventual Total Positivity and Quantitative Log-Derivative Bounds for Negative-Support Jacobi Chains](https://loialabsllc.github.io/depositpages/24761104/), DOI [10.5281/zenodo.24761104](https://doi.org/10.5281/zenodo.24761104)
 - [A monotonicity property of the six-variable Dumont–Foata polynomials: certificates, proofs and computations](https://loialabsllc.github.io/depositpages/23827461/), DOI [10.5281/zenodo.23827461](https://doi.org/10.5281/zenodo.23827461)
 - [Asymptotics of centered inverse-binomial moments: regimes, bounds and open questions (working note)](https://loialabsllc.github.io/depositpages/23489287/), DOI [10.5281/zenodo.23489287](https://doi.org/10.5281/zenodo.23489287)
@@ -85,6 +84,7 @@ We looked before releasing this and found nothing that does the same. Zenodo's o
 - [Checking the Ancients: an exact-arithmetic audit of claims about ancient mathematics, calendars and scripts](https://loialabsllc.github.io/depositpages/24520617/), DOI [10.5281/zenodo.24520617](https://doi.org/10.5281/zenodo.24520617)
 - [Checking the Palomar transients: exact arithmetic on the nuclear-test, Earth-shadow and alignment statistics of the VASCO studies](https://loialabsllc.github.io/depositpages/24519754/), DOI [10.5281/zenodo.24519754](https://doi.org/10.5281/zenodo.24519754)
 - [Checking the Patterns](https://loialabsllc.github.io/depositpages/24833270/), DOI [10.5281/zenodo.24833270](https://doi.org/10.5281/zenodo.24833270)
+- [Cleared-Denominator Padé-Bernstein Certificates in Lean 4 for Powered-Descent Thrust-Acceleration Dispersion Boxes](https://loialabsllc.github.io/depositpages/24760978/), DOI [10.5281/zenodo.24760978](https://doi.org/10.5281/zenodo.24760978)
 - [Closed-Form Free Cumulants and Sharp ⊞-Infinite Divisibility Phase Duality in the Planar Quartic One-Matrix Model](https://loialabsllc.github.io/depositpages/24534520/), DOI [10.5281/zenodo.24534520](https://doi.org/10.5281/zenodo.24534520)
 - [Continued-fraction certificates for Sokal's Conjecture 2: what is excluded and what is open](https://loialabsllc.github.io/depositpages/24342236/), DOI [10.5281/zenodo.24342236](https://doi.org/10.5281/zenodo.24342236)
 - [Exact Algebra in Place of Calculus: What Can Be Replaced, Why, and Where It Stops](https://loialabsllc.github.io/depositpages/24825037/), DOI [10.5281/zenodo.24825037](https://doi.org/10.5281/zenodo.24825037)
