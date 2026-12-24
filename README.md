@@ -66,6 +66,7 @@ We looked before releasing this and found nothing that does the same. Zenodo's o
 - [Checking the Ancients in 3D](https://loialabsllc.github.io/depositpages/25557934/), DOI [10.5281/zenodo.25557934](https://doi.org/10.5281/zenodo.25557934)
 - [Driving in Space in 3D: eighteen interactive scenes for absolute beginners](https://loialabsllc.github.io/depositpages/25567872/), DOI [10.5281/zenodo.25567872](https://doi.org/10.5281/zenodo.25567872)
 - [Physics without calculus in 3D: twenty-one interactive scenes, from the on-ramp to orbit to the spiral of fifths](https://loialabsllc.github.io/depositpages/25561235/), DOI [10.5281/zenodo.25561235](https://doi.org/10.5281/zenodo.25561235)
+- [Rocket limits in 3D: nine interactive scenes on a dip that every edge check misses, and how a proof covers the whole box](https://loialabsllc.github.io/depositpages/25607918/), DOI [10.5281/zenodo.25607918](https://doi.org/10.5281/zenodo.25607918)
 - [The six-variable cube in 3D: nineteen interactive scenes for three papers on the Dumont–Foata polynomials](https://loialabsllc.github.io/depositpages/25559413/), DOI [10.5281/zenodo.25559413](https://doi.org/10.5281/zenodo.25559413)
 
 ### Papers
