@@ -1,5 +1,5 @@
 # Made by Loia Labs LLC. Licence: MIT, in LICENSE.
-# Asks Zenodo what a visitor's browser would ask, and prints the answers. By hand only; it changes nothing.
+# Asks Zenodo what a visitor's browser would ask, then opens a real record on the live site in three browsers. By hand only; it changes nothing.
 name: Check that a browser can read Zenodo
 on:
   workflow_dispatch:
@@ -8,6 +8,16 @@ on:
         description: "Number of a public Zenodo record"
         required: false
         default: "25609924"
+        type: string
+      page:
+        description: "The name of an .html file in it"
+        required: false
+        default: "star_3d.html"
+        type: string
+      zip:
+        description: "The name of a .zip file in it"
+        required: false
+        default: "star_3d_build_and_checks.zip"
         type: string
 permissions:
   contents: read
@@ -42,3 +52,18 @@ jobs:
                       with urllib.request.urlopen(o, timeout=60) as a: print('asked beforehand:', a.status, dict(a.headers).get('Access-Control-Allow-Headers'), dict(a.headers).get('Access-Control-Allow-Origin'))
                   except Exception as e: print('asked beforehand:', e)
           PY
+  browsers:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch three browsers
+        run: |
+          mkdir -p ../pw && cd ../pw && npm init -y > /dev/null && npm install --silent playwright@1.63.0 && npx playwright install --with-deps chromium firefox webkit > install.log 2>&1 || { tail -n 20 install.log; exit 1; }
+      - name: Open the record on the live site
+        env:
+          R: ${{ inputs.record }}
+          PAGE: ${{ inputs.page }}
+          ZIP: ${{ inputs.zip }}
+          SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: |
+          bad=0; for b in chromium firefox webkit; do NODE_PATH="$PWD/../pw/node_modules" node tools/browser/check_open.js --live "$SITE" "$R" "$PAGE" "$ZIP" $b || bad=1; done; exit $bad

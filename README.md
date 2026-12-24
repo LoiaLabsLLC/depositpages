@@ -16,6 +16,17 @@ Zenodo keeps your work and gives it a DOI, but it offers an interactive .html fi
 
 There is nothing to install, no account beyond GitHub and Zenodo, and no key.
 
+## Only want to open a record? No site and no account needed
+
+**[Open any Zenodo record](https://loialabsllc.github.io/depositpages/open/)**: paste a link or a DOI of any public record.
+
+- Its .html pages run in your browser, on a phone too.
+- Its zips can be looked into. From a very large one only the parts you ask for are fetched.
+- Each page is set beside the checksum Zenodo lists before it opens. If it differs, it stays shut.
+- A page has an address you can share or put in a paper: `https://loialabsllc.github.io/depositpages/open/#RECORD/FILE.html`, with the number of the record and the name of the file.
+
+Your browser asks Zenodo itself; nothing passes through the site. A page runs shut in a frame, under a bar that says whose record it is.
+
 ## Three steps, from a phone or a computer
 
 1. Press **Use this template**, then **Create a new repository**. Make it public.
@@ -35,19 +46,22 @@ Every page fits a phone. **Share** opens the phone's own share sheet, and the si
 | `leave_out` | record numbers you do not want on the site |
 | `records` | only these records, instead of all of yours |
 | `open_zips` | `false` leaves every zip a download |
+| `open_any` | `true` puts the page **Open any Zenodo record** on your site; a new copy starts without it |
 | `owner` | your Zenodo user number, instead of a link |
 | `orcid` | every record that names this ORCID |
 | `look_for` | words you never want to find in a description, for the list **Worth a look** |
 
 ## What it checks
 
-A file is used only if it matches the checksum Zenodo lists. If anything goes wrong the build stops, says what and why, and the site that is up stays as it was. Scripts inside a description are dropped. `python3 tools/test_build_site.py` runs 44 tests; 15 of them are things that must be refused or must be reported.
+A file is used only if it matches the checksum Zenodo lists. If anything goes wrong the build stops, says what and why, and the site that is up stays as it was. Scripts inside a description are dropped. `python3 tools/test_build_site.py` runs 49 tests; 17 of them are things that must be refused, kept off the site or reported.
 
-It also reads your records over, and lists what a reader may trip over on Zenodo itself: no description, a blank left in ("DOI to be filled"), one title on two records, a description that belongs to another record, a file that is named but is nowhere. The list is in the run's summary, under **Worth a look**. It is a screen and not a verdict; it never stops a build and never goes on the site. The summary of a public repository can be read by anyone. `node tools/test_unzip.js` runs 15 on the unzip, against the zlib that comes with Node; eight must be refused or caught, among them 400 single flipped bits. Every file taken out of a zip is tested against the CRC-32 the zip holds for it. `tools/browser/check_button.js` and `tools/browser/check_unzip.js` press the buttons in a real browser at phone size, 4 and 17 checks.
+It also reads your records over, and lists what a reader may trip over on Zenodo itself: no description, a blank left in ("DOI to be filled"), one title on two records, a description that belongs to another record, a file that is named but is nowhere. The list is in the run's summary, under **Worth a look**. It is a screen and not a verdict; it never stops a build and never goes on the site. The summary of a public repository can be read by anyone. `node tools/test_unzip.js` runs 19 on the unzip, against the zlib that comes with Node; ten must be refused or caught, among them 400 single flipped bits. Every file taken out of a zip is tested against the CRC-32 the zip holds for it. `tools/browser/check_button.js`, `check_unzip.js` and `check_open.js` press the buttons in a real browser at phone size, 4, 17 and 25 checks. The workflow **Check that a browser can read Zenodo**, run by hand, opens a real record in Chromium, Firefox and WebKit, the engine of Safari.
 
 ## Before you use it
 
 - An .html file from your records runs on your site's address. List only records you trust.
+- With `open_any` a visitor may open anybody's record on your site. Such a page runs shut in a frame and cannot reach your site, but nobody has looked at it. That is why it is off in a new copy.
+- A page in a frame cannot keep things in the browser, and one that needs other files beside it may not run.
 - Pages and zips over 25 MB stay downloads, and so do zips past 400 MB in all: a free site holds 1 GB.
 - A zip locked with a password, or of the very large kind (zip64), is not opened.
 - **Save all** appears where the browser allows it: into a folder, or through the phone's share sheet. Elsewhere save the files one by one.
@@ -55,7 +69,7 @@ It also reads your records over, and lists what a reader may trip over on Zenodo
 
 ## What is like it, and what is not
 
-We looked before releasing this and found nothing that does the same. Zenodo's own GitHub link goes the other way, from a GitHub release to a Zenodo record. Software Heritage keeps software from Zenodo and lets you read the code, not run a page. zenodo_get, zenodo-dl and the uploaders move files to and from Zenodo. zenstats counts views and downloads. Several people build their own site by hand and link each DOI. We found no tool that opens deposited pages live and lets the reader test them against the deposit. If you know of something closer, please open an issue and we will name it here.
+We looked before releasing this and found nothing that does the same. Zenodo's own GitHub link goes the other way, from a GitHub release to a Zenodo record. Software Heritage keeps software from Zenodo and lets you read the code, not run a page. zenodo_get, zenodo-dl and the uploaders move files to and from Zenodo. zenstats counts views and downloads. zenodo-html-export makes a table of a community's records, and lab-website-template builds a lab's site around a list of works. ZenodoZipDownloader takes single files out of a zip in a record, in Python. Several people build their own site by hand and link each DOI. We found no tool that opens deposited pages live, on a site of one's own or by a link alone, and lets the reader test them against the deposit. If you know of something closer, please open an issue and we will name it here.
 
 ## Your list
 
