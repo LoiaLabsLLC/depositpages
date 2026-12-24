@@ -37,10 +37,13 @@ Every page fits a phone. **Share** opens the phone's own share sheet, and the si
 | `open_zips` | `false` leaves every zip a download |
 | `owner` | your Zenodo user number, instead of a link |
 | `orcid` | every record that names this ORCID |
+| `look_for` | words you never want to find in a description, for the list **Worth a look** |
 
 ## What it checks
 
-A file is used only if it matches the checksum Zenodo lists. If anything goes wrong the build stops, says what and why, and the site that is up stays as it was. Scripts inside a description are dropped. `python3 tools/test_build_site.py` runs 39 tests; eleven of them are things that must be refused. `node tools/test_unzip.js` runs 15 on the unzip, against the zlib that comes with Node; eight must be refused or caught, among them 400 single flipped bits. Every file taken out of a zip is tested against the CRC-32 the zip holds for it. `tools/browser/check_button.js` and `tools/browser/check_unzip.js` press the buttons in a real browser at phone size, 4 and 17 checks.
+A file is used only if it matches the checksum Zenodo lists. If anything goes wrong the build stops, says what and why, and the site that is up stays as it was. Scripts inside a description are dropped. `python3 tools/test_build_site.py` runs 44 tests; 15 of them are things that must be refused or must be reported.
+
+It also reads your records over, and lists what a reader may trip over on Zenodo itself: no description, a blank left in ("DOI to be filled"), one title on two records, a description that belongs to another record, a file that is named but is nowhere. The list is in the run's summary, under **Worth a look**. It is a screen and not a verdict; it never stops a build and never goes on the site. The summary of a public repository can be read by anyone. `node tools/test_unzip.js` runs 15 on the unzip, against the zlib that comes with Node; eight must be refused or caught, among them 400 single flipped bits. Every file taken out of a zip is tested against the CRC-32 the zip holds for it. `tools/browser/check_button.js` and `tools/browser/check_unzip.js` press the buttons in a real browser at phone size, 4 and 17 checks.
 
 ## Before you use it
 

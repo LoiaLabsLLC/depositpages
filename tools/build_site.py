@@ -10,7 +10,7 @@ citation; every .html file in a record runs live; every .zip can be looked into;
 Zenodo stays the record of origin: every page says so and links to it. A visitor can test that for himself: the button
 "Check this copy" works out the checksum in his own browser and sets it beside the one Zenodo gives.
 Standard library only; no account, no key."""
-import argparse, hashlib, html, html.parser, json, os, re, shutil, struct, sys, time, urllib.error, urllib.parse, urllib.request, zlib
+import argparse, hashlib, html, html.parser, json, os, re, shutil, struct, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request, zlib
 E = lambda s: html.escape(str(s), quote=True)
 MAX_PAGE, MAX_PICTURE, MAX_ZIP, ALL_ZIPS = 25_000_000, 8_000_000, 25_000_000, 400_000_000
 
@@ -134,8 +134,43 @@ def page(title, desc, body, base, path, pic=None, extra=''):
     can = f'<link rel="canonical" href="{E(base + path)}"><meta property="og:url" content="{E(base + path)}">' if base else ''
     return f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)}</title><link rel="icon" href="{up}icon.png"><link rel="apple-touch-icon" href="{up}icon.png"><link rel="manifest" href="{up}site.webmanifest"><meta name="theme-color" content="#12508f"><meta name="description" content="{E(desc)}"><meta property="og:type" content="website"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}">{og}{can}{extra}<link rel="alternate" type="application/atom+xml" title="New versions" href="{up}feed.xml"><style>{CSS}</style></head><body><main>\n{body}\n<p class="s">Zenodo is the record of origin and the one to cite. Made with DepositPages.</p></main><script>if("serviceWorker"in navigator&&location.protocol=="https:")navigator.serviceWorker.register("{up}sw.js")</script></body></html>\n'
 
+plain = lambda t: ' '.join(re.sub(r'[^a-z0-9]+', ' ', unicodedata.normalize('NFKD', html.unescape(t or '')).encode('ascii', 'ignore').decode().lower()).split())
+BLANK = re.compile(r'to be (?:filled|added|assigned|announced)\b|zenodo\.\[|zenodo\.[Xx]{3,}|\[[A-Za-z0-9 ]{0,30}\bDOI\]|\[(?:TBD|TODO)\]|\bTODO\b|[Nn]ot yet read by the author')
+COMMON = set('about against check checked checks code data every exact exactly first from note notes paper record records their three version versions what where which with without worked hand'.split())
+def look_over(R, words=()):
+    """What a reader may trip over in the records themselves: one line for each. It never stops a build and never goes on the site."""
+    X = []
+    for r in R:
+        m = r['metadata']; P = paragraphs(m.get('description')); t = '\n'.join(P); own = {f['name'] for f in files(r)}
+        named = set(re.findall(r'[A-Za-z0-9][\w.\-]*\.(?:pdf|zip|html|epub|docx)\b', t)); X.append({'id': str(r['id']), 'title': ' '.join(html.unescape(m.get('title') or '').split()), 'P': P, 't': t, 'own': own, 'named': named, 'paper': (m.get('resource_type') or {}).get('type') == 'publication'})
+    for x in X: x['p'] = plain(x['t']); x['q'] = plain(x['title']); x['long'] = {plain(a) for a in x['P'] if len(a) > 80}
+    out = []
+    for x in X:
+        say = lambda w: out.append((x['id'], x['title'], w)); Y = [y for y in X if y is not x]; same = [y['id'] for y in Y if y['q'] == x['q']]
+        if same: say('the same title as record ' + ', '.join(same))
+        if len(x['p']) < 40: say('no description'); continue
+        for b in BLANK.finditer(x['t']): say('a blank or a draft note left in: "...' + ' '.join(x['t'][max(0, b.start() - 45):b.end() + 25].split()) + '..."')
+        for w in words:
+            if w and plain(w) in x['p']: say(f'the words "{w}"')
+        n = sum(map(len, x['long']))
+        for y in Y:
+            k = sum(len(a) for a in x['long'] & y['long'])
+            if n and k > .6 * n: say(f"{100 * k // n}% of the description is also on record {y['id']}, {y['title']}")
+        W = {w for w in x['q'].split() if len(w) > 4} - COMMON; hit = [w for w in W if w[:6] in x['p']]
+        if len(W) > 1 and 3 * len(hit) < len(W): say(f'the description uses {len(hit)} of the {len(W)} main words of the title')
+        if x['paper'] and x['q'] not in x['p'][:900]:
+            for y in Y:
+                if y['paper'] and len(y['q']) > 15 and y['q'] != x['q'] and y['q'] in x['p'][:500]: say(f"the description opens with the title of record {y['id']}, {y['title']}")
+        mine = x['named'] & x['own']
+        for y in Y:
+            k = x['named'] & y['own'] - x['own']
+            if len(k) > max(1, len(mine)): say(f"the description names {len(k)} files of record {y['id']} and {len(mine)} of its own")
+        lost = sorted(f for f in x['named'] - x['own'] if not any(f in y['own'] for y in Y))
+        if lost: say('named, but on none of the records: ' + ', '.join(lost[:6]) + (' and more' if len(lost) > 6 else ''))
+    return out
+
 def build(c, api, out, base, pause, log=print):
-    R = gather(c, api, pause); log(len(R), 'records'); tmp = out + '.new'; shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp); L = []; room = ALL_ZIPS
+    R = gather(c, api, pause); log(len(R), 'records'); c['look'] = look_over(R, c.get('look_for') or ()); tmp = out + '.new'; shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp); L = []; room = ALL_ZIPS
     for r in R:
         m = r['metadata']; k = str(r.get('conceptrecid') or r['id']); d = os.path.join(tmp, k); os.makedirs(d); F = files(r)
         title = ' '.join(html.unescape(m.get('title') or 'Untitled').split()); P = paragraphs(m.get('description')); doi = r.get('conceptdoi') or r.get('doi') or ''; lead = short(P[0] if P else title); date = str(m.get('publication_date') or r.get('created') or '')[:10]
@@ -177,7 +212,7 @@ def extras(tmp, c, base):
 def welcome(out, base, repo):
     """The first page of a fresh copy: nothing to show yet, and the one thing left to do."""
     shutil.rmtree(out, ignore_errors=True); os.makedirs(out); a = f'https://github.com/{repo}/actions/workflows/build.yml' if repo else 'https://github.com'; c = {'title': 'Almost there'}
-    body = f'<h1>Almost there</h1><p>This site is on. It only needs to know whose records to show.</p><p><a class="b" href="{E(a)}">Open the Run workflow button</a></p><p>Press <strong>Run workflow</strong>, paste a link to any one of your Zenodo records into the box, and press the green button. In a minute or two your records are here.</p><p><a class="b q" href="unzip/">Unzip or check a file</a></p>'
+    body = f'<h1>Almost there</h1><p>This site is on. It only needs to know whose records to show.</p><p><a class="b" href="{E(a)}">Open the Run workflow button</a></p><p>Press <strong>Run workflow</strong>, paste a link to any one of your Zenodo records into the box, and press the green button. In a few minutes your records are here.</p><p><a class="b q" href="unzip/">Unzip or check a file</a></p>'
     open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(page(c['title'], 'A DepositPages site that is waiting for one link.', body, base, '')); extras(out, c, base)
 def setup(path, link, title, login):
     """What came in through the box on the Run workflow button goes into deposit.json, so that no file has to be edited."""
@@ -210,6 +245,8 @@ def main(argv=None):
     except (Stop, urllib.error.URLError, ValueError) as e: print('STOP:', e, '| the site that is up stays as it was'); return 1
     if os.path.exists(a.readme): readme(a.readme, L, H, base)
     print('records', len(L), 'with a live page', sum(x['group'] == 0 for x in L), 'zips that open', sum(x['zips'] for x in L)); s = os.environ.get('GITHUB_STEP_SUMMARY')
-    if s: open(s, 'a', encoding='utf-8').write(f"{len(L)} records, {sum(x['group'] == 0 for x in L)} with a live page. Every file used matched Zenodo's checksum.\n")
+    K = c['look']; print('worth a look', len(K))
+    for i, t, w in K: print('LOOK', i, '|', short(t), '|', w)
+    if s: open(s, 'a', encoding='utf-8').write(f"{len(L)} records, {sum(x['group'] == 0 for x in L)} with a live page. Every file used matched Zenodo's checksum.\n" + ('\n### Worth a look\n\n' + ''.join(f"- [{i}](https://zenodo.org/records/{i}) {E(short(t))}: {E(w)}\n" for i, t, w in K) if K else ''))
     return 0
 if __name__ == '__main__': sys.exit(main())
