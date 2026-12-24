@@ -1,0 +1,72 @@
+# Made by Loia Labs LLC. Licence: MIT, in LICENSE.
+name: Build the site from Zenodo
+on:
+  workflow_dispatch:
+    inputs:
+      link:
+        description: "Paste a link to any one of your Zenodo records"
+        required: false
+        type: string
+      title:
+        description: "Name of the site (may be left empty)"
+        required: false
+        type: string
+  schedule:
+    - cron: "41 9 * * 1"
+  push:
+    branches: [main]
+    paths: ["deposit.json", "tools/**", "depositpages*.zip", ".github/workflows/build.yml"]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Unpack a kit uploaded as one zip
+        run: |
+          python3 -I - <<'PY'
+          import glob, os, zipfile
+          for z in sorted(glob.glob('depositpages*.zip')):
+              with zipfile.ZipFile(z) as f:
+                  for n in f.namelist():
+                      p = n[len('depositpages/'):] if n.startswith('depositpages/') else ''
+                      if not p or p.endswith('/') or p[0] == '/' or p.startswith('.github') or '..' in p.split('/'): continue
+                      os.makedirs(os.path.dirname(p) or '.', exist_ok=True)
+                      with open(p, 'wb') as g: g.write(f.read(n))
+              os.remove(z); print('unpacked', z)
+          PY
+      - name: Test the builder
+        run: |
+          python3 -I tools/test_build_site.py
+          if command -v node > /dev/null; then node tools/test_unzip.js; fi
+      - name: Find the site's address
+        id: pages
+        uses: actions/configure-pages@v6
+      - name: Build
+        run: python3 -I tools/build_site.py
+        env:
+          SITE: ${{ steps.pages.outputs.base_url }}
+          LINK: ${{ inputs.link }}
+          TITLE: ${{ inputs.title }}
+      - name: Hand the site over
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - name: Put it online
+        id: deploy
+        uses: actions/deploy-pages@v5
+      - name: Keep the list and the settings
+        run: |
+          git config user.name "DepositPages"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || { git commit -q -m "Refresh the site"; git push -q origin HEAD:main; }
