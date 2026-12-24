@@ -1,0 +1,35 @@
+# Made by Loia Labs LLC. Licence: MIT, in LICENSE.
+# Asks Zenodo what a visitor's browser would ask, and prints the answers. By hand only; it changes nothing.
+name: Check that a browser can read Zenodo
+on:
+  workflow_dispatch:
+    inputs:
+      record:
+        description: "Number of a public Zenodo record"
+        required: false
+        default: "25609924"
+        type: string
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: What Zenodo answers a page of another site
+        env:
+          R: ${{ inputs.record }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os, re, urllib.parse, urllib.request
+          r = os.environ['R']; assert re.fullmatch(r'\d{1,12}', r)
+          def ask(u, method='GET', most=0):
+              q = urllib.request.Request(u, method=method, headers={'Origin': 'https://example.org', 'User-Agent': 'DepositPages/1.2'})
+              with urllib.request.urlopen(q, timeout=60) as a:
+                  b = a.read(most) if most else a.read()
+                  print(method, a.status, a.geturl()); [print('   ', k + ':', v) for k, v in a.headers.items() if k.lower() in ('access-control-allow-origin', 'access-control-expose-headers', 'content-type', 'content-length', 'content-disposition', 'accept-ranges', 'content-security-policy', 'x-ratelimit-limit', 'x-frame-options')]
+                  return b
+          j = json.loads(ask(f'https://zenodo.org/api/records/{r}')); q = j['files'] if isinstance(j['files'], list) else list(j['files']['entries'].values())
+          print('keys of the answer:', sorted(j)); print('a file:', json.dumps(q[0])[:700])
+          for f in q:
+              if f['key'].endswith(('.html', '.csv')): ask(f"https://zenodo.org/api/records/{r}/files/{urllib.parse.quote(f['key'])}/content", most=100)
+          PY
