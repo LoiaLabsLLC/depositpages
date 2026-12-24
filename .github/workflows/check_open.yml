@@ -32,4 +32,13 @@ jobs:
           print('keys of the answer:', sorted(j)); print('a file:', json.dumps(q[0])[:700])
           for f in q:
               if f['key'].endswith(('.html', '.csv')): ask(f"https://zenodo.org/api/records/{r}/files/{urllib.parse.quote(f['key'])}/content", most=100)
+          for f in q:
+              if f['key'].endswith('.zip'):      # only the last 100 bytes of a zip: a browser that may ask for a part can look into a big one without fetching it all
+                  u = f"https://zenodo.org/api/records/{r}/files/{urllib.parse.quote(f['key'])}/content"
+                  with urllib.request.urlopen(urllib.request.Request(u, headers={'Origin': 'https://example.org', 'Range': f"bytes={f['size'] - 100}-{f['size'] - 1}"}), timeout=60) as a:
+                      x = a.read(); print('a part of', f['key'], f['size'], 'bytes: status', a.status, 'got', len(x), 'content-range:', a.headers.get('Content-Range'), 'allow-origin:', a.headers.get('Access-Control-Allow-Origin'), 'end of a zip:', b'PK\x05\x06' in x)
+                  o = urllib.request.Request(u, method='OPTIONS', headers={'Origin': 'https://example.org', 'Access-Control-Request-Method': 'GET', 'Access-Control-Request-Headers': 'range'})
+                  try:
+                      with urllib.request.urlopen(o, timeout=60) as a: print('asked beforehand:', a.status, dict(a.headers).get('Access-Control-Allow-Headers'), dict(a.headers).get('Access-Control-Allow-Origin'))
+                  except Exception as e: print('asked beforehand:', e)
           PY
