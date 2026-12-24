@@ -22,7 +22,7 @@ There is nothing to install, no account beyond GitHub and Zenodo, and no key.
 2. In your new repository open **Settings**, **Pages**, and under **Source** choose **GitHub Actions**.
 3. Open **Actions**, **Build the site from Zenodo**, **Run workflow**. Paste a link to any one of your records into the box and press the green button.
 
-That is all. No file has to be edited. In a minute or two the run shows a green tick and the address of your site. On a phone use the browser for steps 1 and 2; step 3 also works in the GitHub app.
+That is all. No file has to be edited. In a few minutes the run shows a green tick and the address of your site: about seven for a list of ninety records, less for a short one. On a phone use the browser for steps 1 and 2; step 3 also works in the GitHub app.
 
 Every page fits a phone. **Share** opens the phone's own share sheet, and the site can be put on the home screen with its own icon.
 
