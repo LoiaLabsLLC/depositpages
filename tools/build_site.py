@@ -135,14 +135,14 @@ def page(title, desc, body, base, path, pic=None, extra=''):
     return f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)}</title><link rel="icon" href="{up}icon.png"><link rel="apple-touch-icon" href="{up}icon.png"><link rel="manifest" href="{up}site.webmanifest"><meta name="theme-color" content="#12508f"><meta name="description" content="{E(desc)}"><meta property="og:type" content="website"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}">{og}{can}{extra}<link rel="alternate" type="application/atom+xml" title="New versions" href="{up}feed.xml"><style>{CSS}</style></head><body><main>\n{body}\n<p class="s">Zenodo is the record of origin and the one to cite. Made with DepositPages.</p></main><script>if("serviceWorker"in navigator&&location.protocol=="https:")navigator.serviceWorker.register("{up}sw.js")</script></body></html>\n'
 
 plain = lambda t: ' '.join(re.sub(r'[^a-z0-9]+', ' ', unicodedata.normalize('NFKD', html.unescape(t or '')).encode('ascii', 'ignore').decode().lower()).split())
-BLANK = re.compile(r'to be (?:filled|added|assigned|announced)\b|zenodo\.\[|zenodo\.[Xx]{3,}|\[[A-Za-z0-9 ]{0,30}\bDOI\]|\[(?:TBD|TODO)\]|\bTODO\b|[Nn]ot yet read by the author')
+BLANK = re.compile(r'to be (?:filled|added|assigned|announced)\b|zenodo\.\[|zenodo\.[Xx]{3,}|\[[A-Za-z0-9 ]{0,30}\bDOI\]|\[(?:TBD|TODO)\]|\bTODO\b|(?<!["“])[Nn]ot yet read by the author')
 COMMON = set('about against check checked checks code data every exact exactly first from note notes paper record records their three version versions what where which with without worked hand'.split())
 def look_over(R, words=()):
     """What a reader may trip over in the records themselves: one line for each. It never stops a build and never goes on the site."""
     X = []
     for r in R:
-        m = r['metadata']; P = paragraphs(m.get('description')); t = '\n'.join(P); own = {f['name'] for f in files(r)}
-        named = set(re.findall(r'[A-Za-z0-9][\w.\-]*\.(?:pdf|zip|html|epub|docx)\b', t)); X.append({'id': str(r['id']), 'title': ' '.join(html.unescape(m.get('title') or '').split()), 'P': P, 't': t, 'own': own, 'named': named, 'paper': (m.get('resource_type') or {}).get('type') == 'publication'})
+        m = r['metadata']; P = paragraphs(m.get('description')); t = '\n'.join(P); own = {re.sub(r' ?\(\d+\)(?=\.)', '', f['name']) for f in files(r)}
+        named = set(re.findall(r'(?<![\w/.\-])[A-Za-z0-9][\w.\-]*\.(?:pdf|zip|html|epub|docx)\b', t)); X.append({'id': str(r['id']), 'title': ' '.join(html.unescape(m.get('title') or '').split()), 'P': P, 't': t, 'own': own, 'named': named, 'paper': (m.get('resource_type') or {}).get('type') == 'publication'})
     for x in X: x['p'] = plain(x['t']); x['q'] = plain(x['title']); x['long'] = {plain(a) for a in x['P'] if len(a) > 80}
     out = []
     for x in X:
@@ -166,7 +166,7 @@ def look_over(R, words=()):
             k = x['named'] & y['own'] - x['own']
             if len(k) > max(1, len(mine)): say(f"the description names {len(k)} files of record {y['id']} and {len(mine)} of its own")
         lost = sorted(f for f in x['named'] - x['own'] if not any(f in y['own'] for y in Y))
-        if lost: say('named, but on none of the records: ' + ', '.join(lost[:6]) + (' and more' if len(lost) > 6 else ''))
+        if lost: say('named, but on none of the records: ' + ', '.join(lost[:6]) + (' and more' if len(lost) > 6 else '') + '; this record holds ' + (', '.join(sorted(x['own'])[:4]) or 'no file'))
     return out
 
 def build(c, api, out, base, pause, log=print):
